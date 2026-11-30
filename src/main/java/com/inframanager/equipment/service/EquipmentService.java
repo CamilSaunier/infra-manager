@@ -73,7 +73,7 @@ public class EquipmentService {
         entity.setName(newEquipment.getName());
         entity.setManufacturer(newEquipment.getManufacturer());
         entity.setModel(newEquipment.getModel());
-        
+
         EquipmentEntity savedEntity;
         try {
             savedEntity = equipmentRepository.save(entity);
@@ -95,17 +95,36 @@ public class EquipmentService {
     }
 
     public Equipment updateEquipment(Long id, String name, String manufacturer, String model) {
-        EquipmentEntity equipment = equipmentRepository.findById(id)
+        // 1. Récupérer l'Entity depuis la base
+        EquipmentEntity entity = equipmentRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
                         "Equipment not found"
                 ));
+
+        // 2. Reconstituer le Domain
+        Equipment equipment = Equipment.reconstitute(
+                entity.getId(),
+                entity.getName(),
+                entity.getManufacturer(),
+                entity.getModel(),
+                entity.getIpAddress()
+        );
+
+        // 3. Modifier le Domain (les validations métier sont exécutées)
         equipment.setName(name);
-        equipment.setModel(model);
         equipment.setManufacturer(manufacturer);
+        equipment.setModel(model);
+
+        // 4. Recopier les valeurs validées dans l'Entity
+        entity.setName(equipment.getName());
+        entity.setManufacturer(equipment.getManufacturer());
+        entity.setModel(equipment.getModel());
+
+        // 5. Sauvegarder l'Entity
         EquipmentEntity savedEntity;
         try {
-            savedEntity = equipmentRepository.save(equipment);
+            savedEntity = equipmentRepository.save(entity);
         } catch (DataIntegrityViolationException e) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
@@ -113,6 +132,8 @@ public class EquipmentService {
                     e
             );
         }
+
+        // 6. Retourner le Domain correspondant aux données sauvegardées
         return Equipment.reconstitute(
                 savedEntity.getId(),
                 savedEntity.getName(),
