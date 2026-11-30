@@ -277,4 +277,42 @@ public class EquipmentServiceTest {
                 );
     }
 
+    @Test
+    public void shouldGetAllEquipmentWithEmptySearch() {
+        EquipmentRepository repository = mock(EquipmentRepository.class);
+
+        EquipmentEntity entity = new EquipmentEntity();
+        entity.setName("Switch principal");
+        entity.setManufacturer("Cisco");
+        entity.setModel("Catalyst 9200");
+
+        Pageable pageable = PageRequest.of(0, 10);
+
+        Page<EquipmentEntity> page = new PageImpl<>(
+                List.of(entity),
+                pageable,
+                1
+        );
+
+        when(repository.findAll(pageable)).thenReturn(page);
+
+        EquipmentService service = new EquipmentService(repository);
+
+        Page<Equipment> result = service.getAllEquipment("", pageable);
+
+        assertEquals(1, result.getContent().size());
+        assertEquals("Switch principal", result.getContent().getFirst().getName());
+        assertEquals("Cisco", result.getContent().getFirst().getManufacturer());
+        assertEquals("Catalyst 9200", result.getContent().getFirst().getModel());
+
+        verify(repository, times(1)).findAll(pageable);
+
+        verify(repository, never())
+                .findByNameContainingIgnoreCaseOrManufacturerContainingIgnoreCase(
+                        anyString(),
+                        anyString(),
+                        any(Pageable.class)
+                );
+    }
+
 }
