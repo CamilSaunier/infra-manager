@@ -4,6 +4,7 @@ import com.inframanager.equipment.domain.Equipment;
 import com.inframanager.equipment.entity.EquipmentEntity;
 import com.inframanager.equipment.repository.EquipmentRepository;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -155,7 +156,16 @@ public class EquipmentServiceTest {
         assertEquals("HP", updatedEquipment.getManufacturer());
         assertEquals("Aruba 6100", updatedEquipment.getModel());
 
-        verify(repository, times(1)).save(any(EquipmentEntity.class));
+        ArgumentCaptor<EquipmentEntity> captor =
+                ArgumentCaptor.forClass(EquipmentEntity.class);
+
+        verify(repository, times(1)).save(captor.capture());
+
+        EquipmentEntity savedEntity = captor.getValue();
+
+        assertEquals("Switch principal", savedEntity.getName());
+        assertEquals("HP", savedEntity.getManufacturer());
+        assertEquals("Aruba 6100", savedEntity.getModel());
     }
 
     @Test
