@@ -62,4 +62,5 @@ public class EquipmentController implements EquipmentApi {
         equipmentService.deleteEquipment(id);
         return ResponseEntity.noContent().build();
     }
+
 }

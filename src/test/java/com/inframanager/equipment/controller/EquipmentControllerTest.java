@@ -17,6 +17,7 @@ import java.util.List;
 
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(EquipmentController.class)
@@ -136,6 +137,38 @@ public class EquipmentControllerTest {
                 .andExpect(jsonPath("$.content[1].name").value("Switch secondaire"))
                 .andExpect(jsonPath("$.content[0].manufacturer").value("Cisco"))
                 .andExpect(jsonPath("$.content[1].manufacturer").value("Cisco"));
+    }
+
+
+    @Test
+    void shouldCreateEquipment() throws Exception {
+
+        String requestBody = """
+                {
+                    "name": "Switch principal",
+                    "manufacturer": "Cisco",
+                    "model": "Catalyst 9200"
+                }
+                """;
+        Equipment equipment = new Equipment(
+                "Switch principal",
+                "Cisco",
+                "Catalyst 9200",
+                null
+        );
+        when(equipmentService.createEquipment(
+                "Switch principal",
+                "Cisco",
+                "Catalyst 9200"
+        )).thenReturn(equipment);
+        mockMvc.perform(
+                        post("/equipment")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(requestBody)
+                ).andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Switch principal"))
+                .andExpect(jsonPath("$.manufacturer").value("Cisco"))
+                .andExpect(jsonPath("$.model").value("Catalyst 9200"));
     }
 
 }
