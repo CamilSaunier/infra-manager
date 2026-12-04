@@ -107,6 +107,13 @@
             <version>3.0.1</version>
         </dependency>
 
+        <!-- Tests Spring MVC / MockMvc -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webmvc-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
     </dependencies>
 
     <build>
