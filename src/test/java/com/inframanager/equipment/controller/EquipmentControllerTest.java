@@ -17,8 +17,7 @@ import java.util.List;
 
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(EquipmentController.class)
@@ -190,4 +189,46 @@ public class EquipmentControllerTest {
                 .andExpect(status().isBadRequest());
         verifyNoInteractions(equipmentService);
     }
+
+
+    @Test
+    void shouldUpdateEquipment() throws Exception {
+
+        String requestBody = """
+                {
+                    "name": "Switch principal modifié",
+                    "manufacturer": "Cisco",
+                    "model": "Catalyst 9300"
+                }
+                """;
+
+        Equipment equipment = Equipment.reconstitute(
+                1L,
+                "Switch principal modifié",
+                "Cisco",
+                "Catalyst 9300",
+                null
+        );
+
+        when(equipmentService.updateEquipment(
+                1L,
+                "Switch principal modifié",
+                "Cisco",
+                "Catalyst 9300"
+        )).thenReturn(equipment);
+
+
+        mockMvc.perform(
+                        put("/equipment/1")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(requestBody)
+                )
+                .andExpect(status().isOk())
+
+                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.name").value("Switch principal modifié"))
+                .andExpect(jsonPath("$.manufacturer").value("Cisco"))
+                .andExpect(jsonPath("$.model").value("Catalyst 9300"));
+    }
+
 }
