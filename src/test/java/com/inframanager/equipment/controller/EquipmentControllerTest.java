@@ -87,4 +87,55 @@ public class EquipmentControllerTest {
                 .andExpect(jsonPath("$.content[1].name").value("Routeur secondaire"))
                 .andExpect(jsonPath("$.content[1].manufacturer").value("HP"));
     }
+
+
+    @Test
+    void shouldSearchEquipment() throws Exception {
+        Equipment equipment1 = new Equipment(
+                "Switch principal",
+                "Cisco",
+                "Catalyst 9200",
+                null
+        );
+
+        Equipment equipment2 = new Equipment(
+                "Routeur secondaire",
+                "HP",
+                "Aruba 6100",
+                null
+        );
+
+        Equipment equipment3 = new Equipment(
+                "Switch secondaire",
+                "Cisco",
+                "Catalyst 9200",
+                null
+        );
+
+        List<Equipment> equipmentList = List.of(equipment1, equipment3);
+        Pageable pageable = PageRequest.of(0, 10);
+        String search = "Cisco";
+
+        Page<Equipment> equipmentPage = new PageImpl<>(
+                equipmentList,
+                pageable,
+                equipmentList.size()
+        );
+
+        when(equipmentService.getAllEquipment(search, pageable))
+                .thenReturn(equipmentPage);
+
+        mockMvc.perform(
+                        get("/equipment")
+                                .param("search", "Cisco")
+                                .param("page", "0")
+                                .param("size", "10")
+                )
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].name").value("Switch principal"))
+                .andExpect(jsonPath("$.content[1].name").value("Switch secondaire"))
+                .andExpect(jsonPath("$.content[0].manufacturer").value("Cisco"))
+                .andExpect(jsonPath("$.content[1].manufacturer").value("Cisco"));
+    }
+
 }
